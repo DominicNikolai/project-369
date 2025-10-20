@@ -1,4 +1,3 @@
-"use strict";
 /*
         Very, very much inspired by Ben Matthews' pen: https://codepen.io/tsuhre/full/BaXJrgw
         though I did not have a look at his code and extended it to hexagonal tiles
