@@ -1,7 +1,6 @@
-
 const NB_HEXAGONS_MIN = 15;
 const NB_HEXAGONS_MAX = 20;
-const WINDOW_HEIGHT_DURATION = 15; // in seconds; used for vertical scrolling speed : time to cross the screen vertically
+const WINDOW_HEIGHT_DURATION = 15; 
 
 let canv, ctx; // canvas and context
 let maxx, maxy; // canvas dimensions
@@ -139,7 +138,7 @@ const rac3s2 = rac3 / 2;
 function alea(mini, maxi) {
   // random number in given range
 
-  if (typeof maxi == "undefined") return mini * mrandom(); // range 0..mini
+  if (typeof maxi == 'undefined') return mini * mrandom(); // range 0..mini
 
   return mini + mrandom() * (maxi - mini); // range mini..maxi
 }
@@ -147,7 +146,7 @@ function alea(mini, maxi) {
 function intAlea(mini, maxi) {
   // random integer in given range (mini..maxi - 1 or 0..mini - 1)
   //
-  if (typeof maxi == "undefined") return mfloor(mini * mrandom()); // range 0..mini - 1
+  if (typeof maxi == 'undefined') return mfloor(mini * mrandom()); // range 0..mini - 1
   return mini + mfloor(mrandom() * (maxi - mini)); // range mini .. maxi - 1
 }
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -240,25 +239,21 @@ class Hexagon {
     /* create the set of points that can be connected together in one hexagon
                      - initially all of them */
     this.connectables = [[]];
-    for (let kin = 0; kin < this.nbPoints; ++kin)
-      this.connectables[0][kin] = kin;
+    for (let kin = 0; kin < this.nbPoints; ++kin) this.connectables[0][kin] = kin;
     this.connections = [];
     if (predef) {
       let picked = predef[intAlea(predef.length)];
-      picked.forEach((conn) =>
+      picked.forEach(conn =>
         this.connections.push({ kin: conn[0], kout: conn[1] })
       );
     } else {
       let unconnected = Array.from(new Array(this.nbPoints).keys());
       while (unconnected.length) {
         let kin = unconnected.splice(intAlea(unconnected.length), 1)[0];
-        let kconn = this.connectables.findIndex((subset) =>
-          subset.includes(kin)
-        ); // index of subset containing kin
+        let kconn = this.connectables.findIndex(subset => subset.includes(kin)); // index of subset containing kin
         let idxConn0 = this.connectables[kconn].indexOf(kin); // index of kin in this subset
         let idxConn =
-          intAlea(this.connectables[kconn].length / 2) * 2 +
-          ((idxConn0 & 1) ^ 1);
+          intAlea(this.connectables[kconn].length / 2) * 2 + ((idxConn0 & 1) ^ 1);
         let kout = this.connectables[kconn][idxConn];
         this.connect(kin, kout, kconn);
         this.connections.push({ kin, kout });
@@ -319,7 +314,7 @@ class Hexagon {
     let neigh1, neigh2;
     let k1, k2;
     let pdc;
-    this.connections.forEach((conn) => {
+    this.connections.forEach(conn => {
       let chn1, chn2;
       /* find chains at both ends */
       side1 = this.sideOfPoint[conn.kin];
@@ -331,9 +326,7 @@ class Hexagon {
           pdc = conn.kin - this.pointsOfSide[side1][0];
           k1 = neigh1.pointsOfSide[opposite[side1]][1 - pdc];
         }
-        chn1 = neigh1.connections.find(
-          (conn) => conn.kin == k1 || conn.kout == k1
-        );
+        chn1 = neigh1.connections.find(conn => conn.kin == k1 || conn.kout == k1);
         chn1 = chn1.chain;
       }
       side2 = this.sideOfPoint[conn.kout];
@@ -345,9 +338,7 @@ class Hexagon {
           pdc = conn.kout - this.pointsOfSide[side2][0];
           k2 = neigh2.pointsOfSide[opposite[side2]][1 - pdc];
         }
-        chn2 = neigh2.connections.find(
-          (conn) => conn.kin == k2 || conn.kout == k2
-        );
+        chn2 = neigh2.connections.find(conn => conn.kin == k2 || conn.kout == k2);
         chn2 = chn2.chain;
       }
       if (!chn1 && !chn2) {
@@ -368,7 +359,7 @@ class Hexagon {
         }
         conn.chain = chn1;
         if (idx1 != idx2) {
-          chn2.connections.forEach((c) => (c.chain = chn1)); // affect chn1 to cells of chn2
+          chn2.connections.forEach(c => (c.chain = chn1)); // affect chn1 to cells of chn2
           chn1.connections = chn1.connections.union(chn2.connections); // append cells of chn2 to chn1
           chains.splice(idx2, 1); // remove chn2 from array (no longer exists)
         }
@@ -391,7 +382,7 @@ class Hexagon {
     let kCommVert; // index of common vertex
     let din, dout;
 
-    this.connections.forEach((conn) => {
+    this.connections.forEach(conn => {
       // the curve is drawn as if entering the hexagon through point p0 and leaving it through point p1
       let bin = this.sideOfPoint[conn.kin];
       let bout = this.sideOfPoint[conn.kout];
@@ -498,7 +489,7 @@ class Hexagon {
 
   draw() {
     ctx.translate(this.xc, this.yc);
-    this.connections.forEach((conn) => {
+    this.connections.forEach(conn => {
       ctx.lineWidth = lineWidth;
       ctx.strokeStyle = conn.chain.strokeStyle;
       ctx.stroke(conn.path);
@@ -537,10 +528,10 @@ function makeGrid() {
 }
 //------------------------------------------------------------------------
 function drawGrid() {
-  ctx.fillStyle = "#000";
+  ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   for (let ky = 0; ky < nbyDraw; ++ky) {
-    grid[ky + nbx].forEach((cell) => cell.draw());
+    grid[ky + nbx].forEach(cell => cell.draw());
   } // for ky
 } // drawGrid
 //------------------------------------------------------------------------
@@ -548,7 +539,7 @@ function addRow() {
   /* row is always added at the end of the grid
    */
   grid.forEach((row, ky) =>
-    row.forEach((cell) => {
+    row.forEach(cell => {
       cell.ky = ky + 1; // re-number rows (++cell.ky should work too)
       cell.yc = (ky + 1 - nbx) * radius * rac3;
       if (cell.kx & 1) cell.yc -= radius * rac3s2; // odd columns, centre a bit higher
@@ -568,8 +559,8 @@ function removeRow() {
   /* row 0 is removed from grid */
   let removed = grid.pop();
   // remove connections from chains (will remove chains too if they become empty)
-  removed.forEach((cell) =>
-    cell.connections.forEach((conn) => conn.chain.delete(conn))
+  removed.forEach(cell =>
+    cell.connections.forEach(conn => conn.chain.delete(conn))
   );
 }
 //------------------------------------------------------------------------
@@ -586,8 +577,8 @@ let animate;
     let message, dt;
 
     message = messages.shift();
-    if (message && message.message == "reset") animState = 0;
-    if (message && message.message == "click") animState = 0;
+    if (message && message.message == 'reset') animState = 0;
+    if (message && message.message == 'click') animState = 0;
     window.requestAnimationFrame(animate);
 
     switch (animState) {
@@ -640,8 +631,8 @@ function startOver() {
 
   canv.width = maxx;
   canv.height = maxy + stepY;
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
 
   // all screen covered with hexagons
   nbx = mceil(maxx / radius / 1.5 + 1);
@@ -679,7 +670,7 @@ function startOver() {
 //------------------------------------------------------------------------
 
 function mouseClick(event) {
-  messages.push({ message: "click" });
+  messages.push({ message: 'click' });
 } // mouseClick
 
 //------------------------------------------------------------------------
@@ -687,12 +678,12 @@ function mouseClick(event) {
 // beginning of execution
 
 {
-  canv = document.createElement("canvas");
-  canv.style.position = "absolute";
+  canv = document.createElement('canvas');
+  canv.style.position = 'absolute';
   document.body.appendChild(canv);
-  ctx = canv.getContext("2d");
+  ctx = canv.getContext('2d');
   /*    canv.setAttribute ('title','click me'); */
 } // CANVAS creation
-canv.addEventListener("click", mouseClick);
-messages = [{ message: "reset" }];
+canv.addEventListener('click', mouseClick);
+messages = [{ message: 'reset' }];
 requestAnimationFrame(animate);
