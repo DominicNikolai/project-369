@@ -1,7 +1,3 @@
-/*
-        Very, very much inspired by Ben Matthews' pen: https://codepen.io/tsuhre/full/BaXJrgw
-        though I did not have a look at his code and extended it to hexagonal tiles
-        */
 
 const NB_HEXAGONS_MIN = 15;
 const NB_HEXAGONS_MAX = 20;
